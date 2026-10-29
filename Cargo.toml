@@ -1,0 +1,52 @@
+[package]
+name = "otel_python_rust"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+name = "_native"
+crate-type = ["cdylib"]
+
+[dependencies]
+# abi3-py39: one wheel works against any CPython >= 3.9 (matches
+# requires-python in pyproject.toml), instead of a wheel tied to whatever
+# exact interpreter happened to build it -- load-bearing for build-wheel.sh,
+# which builds via a generic container image with no say over which
+# CPython minor version it finds.
+pyo3 = { version = "0.29.0", features = ["extension-module", "abi3-py39"] }
+opentelemetry = { version = "0.32.0", features = ["trace", "metrics", "logs", "internal-logs"] }
+opentelemetry-proto = { version = "0.32.0", default-features = false, features = [
+    "gen-tonic-messages",
+    "logs",
+] }
+opentelemetry-otlp = { version = "0.32.0", default-features = false, features = [
+    "trace",
+    "metrics",
+    "logs",
+    "grpc-tonic",
+    "http-proto",
+    "hyper-client",
+    "internal-logs",
+] }
+opentelemetry_sdk = { version = "0.32.1", features = [
+    "trace",
+    "metrics",
+    "logs",
+    "rt-tokio",
+    "experimental_async_runtime",
+    "experimental_trace_batch_span_processor_with_async_runtime",
+    "experimental_logs_batch_log_processor_with_async_runtime",
+    "experimental_metrics_periodicreader_with_async_runtime",
+] }
+opentelemetry-stdout = { version = "0.32.0", features = ["trace", "metrics", "logs"] }
+once_cell = "1.21.4"
+parking_lot = "0.12.5"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_yaml = "0.9"
+tokio = { version = "1.53.1", features = ["rt-multi-thread"] }
+tonic = "0.14.6"
+hostname = "0.4"
+uuid = { version = "1", features = ["v4"] }
+
+[profile.release]
+lto = true
